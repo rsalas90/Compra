@@ -28,8 +28,7 @@ Lista de la compra compartida por **hogares**, con Firebase (Firestore + inicio 
 2. En la página del proyecto, pulsa el icono **Web `</>`** para registrar una app web. Copia el objeto `firebaseConfig` que te muestra y pégalo en `firebase-config.js`.
 3. **Authentication** → Comenzar → **Método de acceso** → activa **Google**.
 4. **Firestore Database** → Crear base de datos → ubicación `europe-west` (o `eur3`) → **modo producción**.
-5. En Firestore → pestaña **Reglas**: pega el contenido de `firestore.rules`, cambia `tu_correo@gmail.com` por tu correo (en minúsculas) y pulsa **Publicar**.
-6. En `firebase-config.js`, cambia también `TU_CORREO@gmail.com` por tu correo.
+5. En Firestore → pestaña **Reglas**: pega el contenido de `firestore.rules` y pulsa **Publicar**.
 
 ### 2. GitHub
 
