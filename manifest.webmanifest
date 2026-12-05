@@ -1,0 +1,9 @@
+{
+  "name": "La compra",
+  "short_name": "La compra",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef7f0",
+  "theme_color": "#9fdcb3",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

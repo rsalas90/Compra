@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo estos correos (con sesión de Google) pueden usar la app.
+    // Mantén la misma lista en firebase-config.js.
+    function permitido() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'tu_correo@gmail.com',
+          'garcia.alcant@gmail.com',
+          'santialonsob84@gmail.com',
+          'salas90rosalia@gmail.com'
+        ];
+    }
+    function hogar(h) { return /databases/$(database)/documents/hogares/$(h); }
+    function miembro(h) { return permitido() && request.auth.uid in get(hogar(h)).data.members; }
+    // getAfter: permite crear el hogar y sus productos en la misma operación
+    function miembroDespues(h) { return permitido() && request.auth.uid in getAfter(hogar(h)).data.members; }
+
+    // Qué hogar tiene elegido cada persona
+    match /usuarios/{uid} {
+      allow read, write: if permitido() && request.auth.uid == uid;
+    }
+
+    // Código de invitación -> hogar. Se puede consultar con el código, no listar.
+    match /codigos/{code} {
+      allow get: if permitido();
+      allow create: if miembroDespues(request.resource.data.hogar);
+    }
+
+    match /hogares/{h} {
+      allow read: if permitido() && request.auth.uid in resource.data.members;
+      allow create: if permitido() && request.resource.data.members == [request.auth.uid];
+      allow update: if permitido() && (
+        // los miembros pueden cambiar nombre y tiendas
+        (request.auth.uid in resource.data.members
+          && request.resource.data.members.hasAll(resource.data.members))
+        ||
+        // quien tiene el código puede unirse (solo añadirse a sí mismo)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.removeAll(resource.data.members) == [request.auth.uid])
+      );
+
+      // productos y lista: solo los miembros del hogar
+      match /{sub}/{id} {
+        allow read: if miembro(h);
+        allow write: if miembroDespues(h);
+      }
+    }
+  }
+}

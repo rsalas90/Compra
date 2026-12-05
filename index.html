@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#9fdcb3"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Lista de la compra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico y cálido, para usar con una mano en el pasillo del súper
+IDEA: una hoja de bloc de cocina con la lista, una por hogar
+PICTURE: la propia lista, filas grandes que se tachan
+COLOUR+TYPE: verde pastel, papel blanco, acento verde menta; Outfit
+LAYOUT: una columna, pestañas Añadir / Comprar, barra fija para terminar */
+:root{color-scheme:light dark;--bg:light-dark(#eef7f0,#151f19);--paper:light-dark(#ffffff,#1b2820);--ink:light-dark(#24402f,#e3f1e7);--mut:light-dark(#76907f,#9db6a6);--line:light-dark(#dcece1,#2b3d31);--acc:light-dark(#9fdcb3,#6fbf8b);--onacc:light-dark(#1d4a2f,#0f2418);--acct:light-dark(#3d8c5c,#9fdcb3);--accs:light-dark(#e3f4e8,#22382a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:16px 12px 130px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 12px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.home{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);font-size:14px;font-weight:500;white-space:nowrap}
+.home::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--paper);border-radius:14px;margin-bottom:12px;border:1px solid var(--line)}
+.tabs button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:500;font-size:16px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--onacc)}
+.tabs .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:#0002;font-size:13px}
+.pad{background:var(--paper);border-radius:16px;box-shadow:0 1px 0 var(--line),0 14px 34px -22px #0007;overflow:hidden;margin-bottom:12px}
+.sbox{padding:12px}
+.sbox input{width:100%;height:52px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);outline:none}
+.sbox input:focus{border-color:var(--acc)}
+.res{list-style:none;margin:6px 0 0;padding:0}
+.res button{width:100%;display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:0;background:none;text-align:left;border-radius:10px}
+.res button:hover{background:var(--accs)}
+.res .nm{flex:1}.res .in{color:var(--mut);font-size:13px}
+.res .new{color:var(--acct);font-weight:500}
+.pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 2px}
+.hint{font-size:13px;color:var(--mut);margin:10px 4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chip{flex:none;min-height:38px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);background:none;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:500}
+.ic{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:22px;height:22px;border-radius:6px;margin-right:6px;vertical-align:-6px}.ic.s svg{width:14px;height:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.cats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:12px;min-height:72px}
+.cats button[aria-pressed=true]{border-color:var(--acc);background:var(--accs);font-weight:500}
+.just{background:var(--accs);border-radius:12px;padding:4px 10px 10px;margin-top:10px}.just .hint{color:var(--ink);margin-top:6px}
+.grpby{display:flex;align-items:center;gap:6px;padding:10px 12px 0;font-size:13px;color:var(--mut)}
+.grpby .chip{min-height:32px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap;font-weight:500}
+.ph{font-size:13px;font-weight:500;color:var(--mut);margin:0;padding:12px 16px 6px;display:flex;justify-content:space-between}
+.ph button{border:0;background:none;color:var(--acct);font-weight:500;font-size:13px;min-height:32px}
+.mini{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 16px;min-height:50px;border-top:1px solid var(--line)}
+.mini .nm{flex:1;border:0;background:none;text-align:left;min-height:46px;padding:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini.done .nm{text-decoration:line-through;color:var(--mut)}
+.x{flex:none;width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:22px;color:var(--mut)}
+.x:hover{background:var(--bg)}
+</style>
+<main class="wrap" id="app" hidden>
+<div class="top"><h1>La compra</h1><button class="home" id="homeBtn"></button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tA" data-tab="add">Añadir</button><button role="tab" id="tB" data-tab="shop">Comprar<span class="n" id="cnt">0</span></button></div>
+
+<div id="pA">
+ <section class="pad"><div class="sbox">
+  <input id="q" type="search" placeholder="Busca o añade un producto…" autocomplete="off" aria-label="Buscar producto">
+  <ul class="res" id="res"></ul>
+  <div id="just"></div>
+  <div id="habit"></div>
+ </div></section>
+ <section class="pad" id="mini"></section>
+</div>
+
+<style>
+.grp h2{font-size:13px;font-weight:500;color:var(--mut);margin:0;padding:12px 16px 4px;display:flex;align-items:center}
+.row{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:58px;border-top:1px solid var(--line)}
+.tick{flex:1;display:flex;align-items:center;gap:12px;min-height:54px;border:0;background:none;text-align:left;padding:0}
+.box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;transition:background .15s}
+.done .box{background:var(--acc);border-color:var(--acc)}
+.done .box::after{content:"";width:10px;height:6px;border:solid var(--onacc);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.lbl{flex:1;font-size:18px}.lbl small{display:block;font-size:13px;color:var(--mut)}
+.done .lbl{text-decoration:line-through;color:var(--mut)}
+.qty{font-size:15px;font-weight:700;color:var(--acct);white-space:nowrap}
+.more{flex:none;width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:20px;color:var(--mut)}
+.more:hover{background:var(--bg)}
+.cart h2{color:var(--acct)}
+.empty{padding:34px 20px 40px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+.empty button{margin-top:12px}
+.note{font-size:12px;color:var(--mut);margin:14px 8px}
+</style>
+<div id="pB" hidden>
+ <section class="pad"><div class="grpby" id="grpby"></div><div class="chips" id="chips" role="toolbar" aria-label="Filtrar por tienda"></div><div id="list"></div></section>
+</div>
+<p class="note" id="sync"></p>
+</main>
+
+<style>
+.wel{max-width:520px;margin:0 auto;padding:40px 16px}
+.wel h1{font-size:40px;margin-bottom:8px}
+.wel>p{color:var(--mut);margin:0 0 22px;font-size:17px}
+.card{background:var(--paper);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:19px;margin:0 0 4px}.card p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.f{display:flex;gap:8px;flex-wrap:wrap}.f input{flex:1 1 180px}
+.inp{height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);width:100%}
+.inp:focus{border-color:var(--acc);outline:none}
+.err{color:#c0392b;font-size:14px;margin:8px 0 0}
+</style>
+<section class="wel" id="login" hidden>
+ <h1>La compra</h1>
+ <p>La lista compartida de casa. Entra con tu cuenta de Google.</p>
+ <button class="btn pri" id="gIn" style="width:100%">Entrar con Google</button>
+ <p class="err" id="lerr" hidden></p>
+</section>
+<section class="wel" id="denied" hidden>
+ <h1>Sin acceso</h1>
+ <p id="dmsg">Este correo no está autorizado para usar la lista.</p>
+ <button class="btn sec" id="gOut2" style="width:100%">Entrar con otra cuenta</button>
+</section>
+<section class="wel" id="loading"><p>Cargando…</p></section>
+<section class="wel" id="wel" hidden>
+ <h1>¿Cuál es tu hogar?</h1>
+ <p>Elige una vez y este móvil lo recordará. Cada hogar tiene su propia lista.</p>
+ <div class="card"><h2>Unirme a un hogar</h2><p>Pide el código a quien lo creó.</p>
+  <form class="f" id="joinF"><input class="inp" id="code" placeholder="Ej. CASA-4821" autocapitalize="characters" aria-label="Código del hogar"><button class="btn pri" style="flex:none">Entrar</button></form>
+  <p class="err" id="jerr" hidden>No hay ningún hogar con ese código.</p></div>
+ <div class="card"><h2>Crear un hogar nuevo</h2><p>Tendrás un código para compartirlo con quien quieras.</p>
+  <form class="f" id="newF"><input class="inp" id="hname" placeholder="Ej. Mamá" aria-label="Nombre del hogar"><button class="btn sec" style="flex:none">Crear</button></form></div>
+</section>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.bar div{max-width:640px;margin:0 auto;display:flex;gap:8px}
+.btn{min-height:50px;border-radius:14px;border:0;padding:0 18px;font-weight:700;font-size:16px}
+.pri{flex:1;background:var(--acc);color:var(--onacc)}
+.pri:disabled{opacity:.45;cursor:default}
+.sec{background:var(--paper);border:1.5px solid var(--line)}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--paper);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));animation:up .2s ease-out;max-height:90vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:24px;margin:0 0 6px;line-height:1.1}
+.sheet p{margin:0 0 14px;color:var(--mut)}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.sheet input[type=text]{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg)}
+.big{font-size:30px;font-weight:700;letter-spacing:.04em;color:var(--acct);margin:4px 0 2px}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:2ch;text-align:center;font-size:20px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:20px}
+.acts{display:grid;gap:8px;margin-top:20px}
+.lnk{background:none;border:0;color:var(--acct);min-height:44px;font-weight:500}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 8px 10px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;z-index:8;font-size:15px;max-width:calc(100% - 24px)}
+.toast button{background:none;border:0;color:var(--accs);font-weight:700;min-height:40px;padding:0 10px}
+</style>
+<nav class="bar" id="bar" hidden><div><button class="btn pri" id="fin" disabled>Terminar compra</button></div></nav>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Deshacer</button></div>
+
+<script type="module" src="app.js"></script>
+</body></html>
